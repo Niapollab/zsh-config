@@ -13,3 +13,6 @@
 
 # Zsh theme
 .zimrc.theme
+
+# Compiled Zsh bytecode
+*.zwc
