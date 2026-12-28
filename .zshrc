@@ -95,11 +95,20 @@ ZSH_HIGHLIGHT_HIGHLIGHTERS=(main brackets)
 
 ZIM_HOME="${ZDOTDIR:-${HOME}}/.zim"
 
-if [[ -r "${ZIM_HOME}/zimfw.zsh" ]]; then
-  ZIM_BIN="${ZIM_HOME}/zimfw.zsh"
-elif [[ -r "/usr/share/zimfw/zimfw.zsh" ]]; then
-  ZIM_BIN="/usr/share/zimfw/zimfw.zsh"
-else
+# Locate zimfw.zsh: local ZIM_HOME, Homebrew (any prefix), or system package.
+ZIM_BIN=""
+for zimfw_candidate in \
+  "${ZIM_HOME}/zimfw.zsh" \
+  "/usr/share/zimfw/zimfw.zsh" \
+  "${HOMEBREW_PREFIX:-/opt/homebrew}/opt/zimfw/share/zimfw.zsh" ; do
+  if [[ -r "${zimfw_candidate}" ]]; then
+    ZIM_BIN="${zimfw_candidate}"
+    break
+  fi
+done
+unset zimfw_candidate
+
+if [[ -z "${ZIM_BIN}" ]]; then
   # Download zimfw plugin manager if missing.
   ZIM_BIN="${ZIM_HOME}/zimfw.zsh"
   if (( ${+commands[curl]} )); then
